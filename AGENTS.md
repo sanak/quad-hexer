@@ -42,6 +42,10 @@ committed symlink into the installed tarball's `dist/` (used by the browser test
 `package-tests/pnpm-workspace.yaml` allows the esbuild build script (needed by tsx), since pnpm 11+
 fails the install on unapproved build scripts.
 
+Releases run from `.github/workflows/release.yml` on a `v*.*.*` tag push (npm Trusted Publishing
+via OIDC). Bump both `package.json` versions, then `git tag vX.Y.Z && git push origin vX.Y.Z`. Tags
+containing `pre`, `alpha` or `beta` publish to the npm `next` dist-tag without a GitHub Release.
+
 ## Architecture
 
 - `src/quadkey.ts` is the core codec. Every other format reduces to it:

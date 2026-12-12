@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      dist-tag: ${{ steps.meta.outputs.dist-tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify tag
+        id: meta
+        run: |
+          if [ "$GITHUB_REF_NAME" != "v$(node -p "require('./package.json').version")" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version"
+            exit 1
+          fi
+          case "$GITHUB_REF_NAME" in
+            *pre*|*alpha*|*beta*) echo "prerelease=true" >> "$GITHUB_OUTPUT"; echo "dist-tag=next" >> "$GITHUB_OUTPUT" ;;
+            *) echo "prerelease=false" >> "$GITHUB_OUTPUT"; echo "dist-tag=latest" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install
+      - run: pnpm lint
+      - run: pnpm coverage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-tags: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Create GitHub Release
+        if: needs.build.outputs.prerelease == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BASE=$(git tag -l 'v*.*.*' --sort=-v:refname | grep -vE 'pre|alpha|beta' | grep -vxF "$GITHUB_REF_NAME" | head -1)
+          gh release create "$GITHUB_REF_NAME" --generate-notes ${BASE:+--notes-start-tag "$BASE"}
+      - name: Publish to npm
+        env:
+          DIST_TAG: ${{ needs.build.outputs.dist-tag }}
+        run: npm publish --ignore-scripts --access public --tag "$DIST_TAG"
