@@ -1,6 +1,6 @@
 {
   "name": "quad-hexer",
-  "version": "0.2.2-pre.0",
+  "version": "0.2.2",
   "description": "A library for converting between quad and hex representations of geocodes.",
   "keywords": [
     "quadkey",
