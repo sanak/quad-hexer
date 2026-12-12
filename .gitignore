@@ -13,6 +13,8 @@ demo/dist
 *.local
 *.tgz
 coverage
+tmp/
+.playwright-mcp/
 
 # Editor directories and files
 .vscode/*
