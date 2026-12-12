@@ -1,11 +1,15 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+// MapLibre 6 cannot locate its worker inside a bundle, so point it at the Vite-built worker.
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { Feature } from 'geojson';
 import { tileMath } from 'quadkey-tilemath';
 import { S2 } from 's2-geometry';
 import { Space } from '@spatial-id/javascript-sdk';
 import './style.css';
 import { quadHexer } from '../src/index';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 const levelOptions = {
   quadkey: { min: 1, max: 32, default: 23 },
