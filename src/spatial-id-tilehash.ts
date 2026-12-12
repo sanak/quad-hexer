@@ -56,7 +56,9 @@ export const decodeHexSpatialIdTilehash = (hexSpatialIdTilehash: string): string
       error.message &&
       error.message.includes('Invalid hex quadkey format')
     ) {
-      throw new Error('Invalid hex spatial id tilehash format: ' + hexSpatialIdTilehash);
+      throw new Error('Invalid hex spatial id tilehash format: ' + hexSpatialIdTilehash, {
+        cause: error
+      });
     } else {
       throw error;
     }

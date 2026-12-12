@@ -36,7 +36,9 @@ export const decodeHexS2HilbertQuadkey = (hexS2HilbertQuadkey: string): string =
         error.message &&
         error.message.includes('Invalid hex quadkey format')
       ) {
-        throw new Error('Invalid hex S2 hilbert quadkey format: ' + hexS2HilbertQuadkey);
+        throw new Error('Invalid hex S2 hilbert quadkey format: ' + hexS2HilbertQuadkey, {
+          cause: error
+        });
       } else {
         throw error;
       }
