@@ -15,7 +15,7 @@
   "homepage": "https://github.com/sanak/quad-hexer",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com:sanak/quad-hexer.git"
+    "url": "git+https://github.com/sanak/quad-hexer.git"
   },
   "license": "MIT",
   "type": "module",
