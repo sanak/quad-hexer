@@ -12,7 +12,7 @@ both READMEs in sync when behavior changes.
 
 ## Commands
 
-Package manager is **pnpm** (CI uses pnpm 10, Node 18/20/22).
+Package manager is **pnpm** (CI uses pnpm 12, Node 22/24/26).
 
 ```sh
 pnpm install              # also runs `prepare` → `pnpm build`, writing dist/
@@ -39,6 +39,8 @@ cd package-tests && pnpm install && pnpm exec playwright install && pnpm test
 `package-tests/package.json` references `file:../quad-hexer-<version>.tgz`; update that path (and
 its `version`) whenever the root `package.json` version is bumped. `package-tests/quad-hexer.js` is a
 committed symlink into the installed tarball's `dist/` (used by the browser test); keep it a symlink.
+`package-tests/pnpm-workspace.yaml` allows the esbuild build script (needed by tsx), since pnpm 11+
+fails the install on unapproved build scripts.
 
 ## Architecture
 
